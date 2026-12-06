@@ -1,0 +1,1152 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pohon Harapan — Kisah Putra & Ais</title>
+    <!-- Tailwind CSS untuk tata letak responsif dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Lora untuk nuansa puitis -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Kustomisasi tipografi dan transisi halus */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #070b14;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-serif-poetic {
+            font-family: 'Lora', serif;
+        }
+        /* Efek kaca buram (glassmorphism) untuk kartu cerita */
+        .glass-panel {
+            background: rgba(11, 18, 32, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+        .btn-glow {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(56, 189, 248, 0.32);
+        }
+        .btn-glow:active {
+            transform: translateY(0);
+        }
+        /* Custom scrollbar lembut untuk panel cerita jika layar sangat pendek */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden flex flex-col lg:flex-row bg-[#070b14]">
+
+    <!-- =========================================================================
+         AREA KIRI / ATAS: KANVAS POHON UTUH (BEBAS DARI TEKS NARASI)
+         Desktop: 58% lebar layar penuh tinggi | Mobile: 50% tinggi layar atas
+         ========================================================================= -->
+    <section id="canvasViewport" class="relative w-full h-[50vh] lg:w-[58%] lg:h-full shrink-0 overflow-hidden">
+        <!-- Kanvas Utama untuk Animasi Pohon, Langit, Hujan, Kunang-kunang & Daun Gugur -->
+        <canvas id="storyCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+        <!-- Bar Kontrol Atas di Dalam Area Kanvas (Judul & Kontrol Audio Dramatis) -->
+        <div class="absolute top-0 inset-x-0 z-10 flex items-center justify-between gap-2 px-4 sm:px-7 pt-4 sm:pt-6 pointer-events-none">
+            <div class="glass-panel px-3.5 py-2 rounded-2xl pointer-events-auto">
+                <p class="text-[10px] uppercase tracking-[0.2em] text-sky-300/80 font-semibold">Perumpamaan Pohon</p>
+                <h1 class="font-serif-poetic text-sm sm:text-base font-semibold text-white">Kisah Putra &amp; Ais</h1>
+            </div>
+
+            <!-- Kontrol Audio Dramatis & Slider Gain -->
+            <div class="pointer-events-auto flex items-center gap-2">
+                <div id="volumeControlBox" class="hidden sm:flex items-center gap-2 glass-panel px-3 py-2 rounded-full">
+                    <span class="text-[11px] text-slate-300 font-medium">Gain</span>
+                    <input id="volumeSlider" type="range" min="0.2" max="1.4" step="0.05" value="0.95"
+                        aria-label="Atur tingkat kekerasan suara"
+                        class="w-16 md:w-20 h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-400">
+                </div>
+
+                <button id="audioToggleBtn" aria-label="Putar atau jeda musik dramatis"
+                    class="glass-panel px-3.5 py-2 rounded-full flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-100 hover:text-white hover:border-sky-400/50 transition-all shadow-lg">
+                    <span id="audioIcon" class="w-4 h-4 flex items-center justify-center text-sky-400">
+                        <!-- Ikon Mute Default -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </span>
+                    <span id="audioLabel">Putar Musik Dramatis</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Petunjuk Sentuh Halus di Pojok Bawah Kanvas (Tidak Menutupi Pohon) -->
+        <div id="tapHint" class="absolute bottom-3 left-4 z-10 pointer-events-none transition-opacity duration-700">
+            <span class="inline-block px-3 py-1 rounded-full bg-slate-950/60 border border-white/10 text-[11px] text-slate-300/85 backdrop-blur-sm">
+                ✨ Sentuh kanvas untuk menebar cahaya
+            </span>
+        </div>
+    </section>
+
+    <!-- =========================================================================
+         AREA KANAN / BAWAH: PANEL CERITA & NAVIGASI TERPISAH
+         Desktop: 42% lebar layar penuh tinggi | Mobile: 50% tinggi layar bawah
+         ========================================================================= -->
+    <aside class="relative z-20 w-full h-[50vh] lg:w-[42%] lg:h-full bg-slate-950/95 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between p-4 sm:p-6 lg:p-9 overflow-y-auto custom-scroll">
+        
+        <!-- Bagian Atas Panel: Indikator Bab & Navigasi Titik -->
+        <div>
+            <div class="flex items-center justify-between gap-2 mb-3 sm:mb-5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="chapterBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                        Bab 1 / 4
+                    </span>
+                    <span id="chapterTime" class="text-xs sm:text-sm text-slate-400 font-medium">
+                        2025 • Mabar Roblox
+                    </span>
+                </div>
+
+                <!-- Titik Navigasi Cepat Antar Bab -->
+                <div class="flex items-center gap-1.5" id="chapterDots">
+                    <button data-step="0" class="w-7 h-2 rounded-full bg-sky-400 transition-all" aria-label="Bab 1"></button>
+                    <button data-step="1" class="w-2.5 h-2 rounded-full bg-white/20 hover:bg-white/50 transition-all" aria-label="Bab 2"></button>
+                    <button data-step="2" class="w-2.5 h-2 rounded-full bg-white/20 hover:bg-white/50 transition-all" aria-label="Bab 3"></button>
+                    <button data-step="3" class="w-2.5 h-2 rounded-full bg-white/20 hover:bg-white/50 transition-all" aria-label="Bab 4"></button>
+                </div>
+            </div>
+
+            <!-- Judul Bab -->
+            <h2 id="chapterTitle" class="font-serif-poetic text-xl sm:text-2xl lg:text-3xl font-semibold text-white mb-2.5 sm:mb-4 leading-snug">
+                Benih dari Mabar 2025
+            </h2>
+
+            <!-- Isi Narasi Cerita -->
+            <p id="chapterText" class="text-sm sm:text-base text-slate-200/90 leading-relaxed mb-4 sm:mb-6">
+                Hampir dua tahun lalu di tahun 2025, semuanya bermula dari hal sederhana—ajakan Ais bermain Roblox bersama. Dari obrolan ringan saat mabar, sebuah benih kecil mulai tertanam diam-diam di hati Putra.
+            </p>
+
+            <!-- Pilihan Musim Baru Interaktif (Hanya Muncul di Bab 4) -->
+            <div id="endingChoices" class="hidden grid-cols-1 gap-3 mb-4">
+                <button id="choiceHealBtn" class="text-left p-3.5 sm:p-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 transition-all group">
+                    <div class="text-xs sm:text-sm font-bold text-amber-300 mb-1 group-hover:translate-x-0.5 transition-transform">
+                        ✨ (A) Beri Jeda &amp; Pulihkan Akar
+                    </div>
+                    <div class="text-xs text-slate-300 leading-relaxed">
+                        Biarkan pohon beristirahat tenang di bawah langit berbintang menuju fajar yang damai untuk menyembuhkan diri dan menguatkan akarnya kembali.
+                    </div>
+                </button>
+                <button id="choiceFriendBtn" class="text-left p-3.5 sm:p-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all group">
+                    <div class="text-xs sm:text-sm font-bold text-emerald-300 mb-1 group-hover:translate-x-0.5 transition-transform">
+                        🌱 (B) Rawat Sebagai Tunas Batir Baru
+                    </div>
+                    <div class="text-xs text-slate-300 leading-relaxed">
+                        Setelah canggung mereda, biarkan pohon kembali menghijau segar di bawah cahaya pagi sebagai persahabatan yang tulus tanpa beban ekspektasi.
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bagian Bawah Panel: Tombol Navigasi Bab -->
+        <div class="flex items-center justify-between pt-3 sm:pt-5 border-t border-white/10 mt-auto">
+            <button id="prevBtn" disabled
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1.5">
+                <span>←</span> Sebelumnya
+            </button>
+
+            <button id="nextBtn"
+                class="btn-glow px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg flex items-center gap-2">
+                <span id="nextBtnText">Lanjut ke Bab 2</span> <span>→</span>
+            </button>
+        </div>
+    </aside>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. DATA NARASI & PARAMETER VISUAL PER BAB (KISAH PUTRA & AIS)
+         * ============================================================================
+         */
+        const CHAPTERS = [
+            {
+                badge: "Bab 1 / 4",
+                badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
+                time: "2025 • Awal Mabar Roblox",
+                title: "Benih dari Mabar 2025",
+                text: "Hampir dua tahun lalu di tahun 2025, semuanya berawal dari hal sederhana—ajakan Ais bermain Roblox bersama. Dari obrolan ringan saat mabar, sebuah benih kecil mulai tertanam diam-diam di hati Putra.",
+                nextLabel: "Lanjut ke Bab 2",
+                target: {
+                    treeGrowth: 0.30,       // Tunas muda bertumbuh
+                    leafDensity: 0.38,      // Daun-daun awal segar
+                    leafWither: 0.0,        // 0 = hijau segar, 1 = layu cokelat
+                    newBuds: 0.0,
+                    rainIntensity: 0.0,
+                    fireflyDensity: 1.0,
+                    skyTop: [12, 22, 46],
+                    skyBottom: [28, 54, 84],
+                    groundColor: [18, 36, 34],
+                    ambientGlow: [52, 211, 153, 0.18]
+                }
+            },
+            {
+                badge: "Bab 2 / 4",
+                badgeClass: "bg-teal-500/20 text-teal-300 border-teal-400/30",
+                time: "Awal Masuk SMK • Hampir 1 Tahun Memendam",
+                title: "Tumbuh Rindang di Awal SMK",
+                text: "Memasuki masa awal SMK, obrolan makin akrab setiap hari. Perasaan Putra tumbuh menjadi pohon besar yang rimbun—disiram sabar hampir setahun hingga rasanya sudah siap dipanen.",
+                nextLabel: "Lanjut ke Malam 22.12",
+                target: {
+                    treeGrowth: 1.0,        // Pohon besar & penuh
+                    leafDensity: 1.0,       // Rimbun lebat
+                    leafWither: 0.0,        // Hijau subur
+                    newBuds: 0.0,
+                    rainIntensity: 0.0,
+                    fireflyDensity: 1.35,
+                    skyTop: [16, 38, 66],
+                    skyBottom: [46, 88, 108],
+                    groundColor: [20, 46, 40],
+                    ambientGlow: [250, 204, 21, 0.22]
+                }
+            },
+            {
+                badge: "Bab 3 / 4",
+                badgeClass: "bg-indigo-500/20 text-indigo-300 border-indigo-400/30",
+                time: "Hujan Malam 22.12 • Alunan 'Drunk Text'",
+                title: "Hujan Malam 22.12 — Layu",
+                text: "Putra memberanikan diri mengungkapkan perasaan yang dipendam hampir setahun, namun Ais jujur bahwa sejak awal ia hanya ingin berteman/batir. Di bawah hujan malam dan lagu sedih yang mengalun, daun-daun itu berguguran layu.",
+                nextLabel: "Pilih Musim Baru",
+                target: {
+                    treeGrowth: 1.0,
+                    leafDensity: 0.10,      // Hampir seluruh daun gugur
+                    leafWither: 1.0,        // Layu cokelat keemasan
+                    newBuds: 0.0,
+                    rainIntensity: 1.0,     // Hujan malam deras melankolis
+                    fireflyDensity: 0.12,
+                    skyTop: [6, 9, 20],
+                    skyBottom: [16, 24, 46],
+                    groundColor: [14, 19, 30],
+                    ambientGlow: [96, 165, 250, 0.14]
+                }
+            },
+            {
+                badge: "Bab 4 / 4",
+                badgeClass: "bg-amber-500/20 text-amber-300 border-amber-400/30",
+                time: "Musim Baru • Pilihan Hati Putra",
+                title: "Pilihan Musim Baru",
+                text: "Pohon ini layu karena ekspektasi romansa yang gugur, bukan berarti akarnya mati. Kini giliran Putra menentukan bagaimana merawat musim berikutnya:",
+                nextLabel: "Ulangi Kisah dari Awal",
+                target: {
+                    treeGrowth: 1.0,
+                    leafDensity: 0.08,
+                    leafWither: 0.85,
+                    newBuds: 0.0,
+                    rainIntensity: 0.12,
+                    fireflyDensity: 0.75,
+                    skyTop: [20, 24, 48],
+                    skyBottom: [64, 52, 78],
+                    groundColor: [20, 26, 36],
+                    ambientGlow: [251, 191, 36, 0.20]
+                }
+            }
+        ];
+
+        // Sub-pilihan interaktif pada Bab 4
+        const ENDING_MODES = {
+            heal: {
+                title: "(A) Beri Jeda & Pulihkan Akar",
+                text: "Putra memberi ruang bagi dirinya untuk beristirahat, bernapas lega, dan menyembuhkan hati. Di bawah langit berbintang yang perlahan menyambut fajar damai, akar pohon ini menguat kembali dalam tenang.",
+                target: {
+                    treeGrowth: 1.0,
+                    leafDensity: 0.20,
+                    leafWither: 0.25,
+                    newBuds: 0.35,
+                    rainIntensity: 0.0,
+                    fireflyDensity: 1.2,
+                    skyTop: [22, 30, 62],
+                    skyBottom: [126, 82, 92], // Langit berbintang menuju fajar damai
+                    groundColor: [26, 34, 42],
+                    ambientGlow: [251, 191, 36, 0.26]
+                }
+            },
+            friend: {
+                title: "(B) Rawat Sebagai Tunas Batir Baru",
+                text: "Setelah jeda menenangkan hati dan canggungnya perlahan mencair, pohon ini kembali menghijau segar di bawah cahaya hangat pagi—tumbuh sebagai persahabatan batir yang tulus tanpa beban ekspektasi.",
+                target: {
+                    treeGrowth: 1.0,
+                    leafDensity: 0.65,
+                    leafWither: 0.0,
+                    newBuds: 1.0,
+                    rainIntensity: 0.0,
+                    fireflyDensity: 1.45,
+                    skyTop: [20, 48, 76],
+                    skyBottom: [64, 126, 124], // Cahaya hangat pagi segar
+                    groundColor: [22, 50, 44],
+                    ambientGlow: [52, 211, 153, 0.28]
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. STATE ANIMASI & UKURAN KANVAS TERPISAH (ANTI-TERHALANG TEKS)
+         * ============================================================================
+         */
+        const canvasViewport = document.getElementById('canvasViewport');
+        const canvas = document.getElementById('storyCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvasViewport.clientWidth || window.innerWidth;
+        let height = canvasViewport.clientHeight || window.innerHeight * 0.5;
+        let currentStep = 0;
+        let activeEndingMode = null;
+
+        // State interpolasi mulus (lerp)
+        const currentVisual = {
+            treeGrowth: 0.05,
+            leafDensity: 0.0,
+            leafWither: 0.0,
+            newBuds: 0.0,
+            rainIntensity: 0.0,
+            fireflyDensity: 1.0,
+            skyTop: [12, 22, 46],
+            skyBottom: [28, 54, 84],
+            groundColor: [18, 36, 34],
+            ambientGlow: [52, 211, 153, 0.18]
+        };
+
+        let targetVisual = JSON.parse(JSON.stringify(CHAPTERS[0].target));
+
+        let stars = [];
+        let fireflies = [];
+        let raindrops = [];
+        let fallingLeaves = [];
+        let clickRipples = [];
+        let treeBranches = [];
+
+        /**
+         * Menyesuaikan ukuran kanvas tepat mengikuti kontainer khusus pohon (#canvasViewport)
+         * sehingga akar hingga pucuk daun tertinggi selalu proporsional dan utuh.
+         */
+        function resizeCanvas() {
+            const rect = canvasViewport.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = Math.max(280, rect.width);
+            height = Math.max(240, rect.height);
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            generateTreeSkeleton();
+        }
+
+        /**
+         * Membangun struktur cabang pohon fraktal organik yang pas di dalam tinggi kanvas
+         */
+        function generateTreeSkeleton() {
+            treeBranches = [];
+            // Hitung panjang batang utama agar tinggi total pohon (sekitar 3.1x batang dasar)
+            // muat dengan nyaman di antara garis tanah (86% tinggi) dan header atas (18% tinggi)
+            const availableTreeHeight = height * 0.64;
+            const baseTrunkLen = Math.max(46, Math.min(availableTreeHeight * 0.31, 155));
+
+            function buildBranch(depth, maxDepth, lengthFactor, angleOffset, spread, seed) {
+                const pseudoRand = Math.sin(seed * 91.345) * 0.5 + 0.5;
+                const branchObj = {
+                    depth,
+                    maxDepth,
+                    lengthFactor,
+                    angleOffset,
+                    phase: pseudoRand * Math.PI * 2,
+                    hasLeaf: depth >= 3,
+                    leafScale: 0.72 + pseudoRand * 0.58,
+                    leafAngle: (pseudoRand - 0.5) * 1.4,
+                    children: []
+                };
+
+                if (depth < maxDepth) {
+                    const numChildren = depth === 0 ? 2 : (pseudoRand > 0.25 ? 2 : 3);
+                    for (let i = 0; i < numChildren; i++) {
+                        const dir = (i / (numChildren - 1 || 1)) - 0.5;
+                        const childAngle = dir * spread + ((Math.sin(seed + i * 17) * 0.5) * 0.18);
+                        const childLen = lengthFactor * (0.72 + (Math.cos(seed + i * 31) * 0.5 + 0.5) * 0.12);
+                        branchObj.children.push(
+                            buildBranch(depth + 1, maxDepth, childLen, childAngle, spread * 0.88, seed * 1.7 + i + 1)
+                        );
+                    }
+                }
+                return branchObj;
+            }
+
+            treeBranches.push(buildBranch(0, 6, baseTrunkLen, 0, 0.76, 12.34));
+        }
+
+        /**
+         * Inisialisasi bintang, kunang-kunang, hujan, dan daun gugur
+         */
+        function initParticles() {
+            stars = Array.from({ length: 85 }, () => ({
+                x: Math.random(),
+                y: Math.random() * 0.72,
+                size: Math.random() * 1.6 + 0.4,
+                twinkleSpeed: Math.random() * 2 + 1,
+                phase: Math.random() * Math.PI * 2
+            }));
+
+            fireflies = Array.from({ length: 34 }, () => ({
+                x: Math.random() * width,
+                y: height * (0.18 + Math.random() * 0.65),
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: (Math.random() - 0.5) * 0.35,
+                size: Math.random() * 2.5 + 1.5,
+                phase: Math.random() * Math.PI * 2
+            }));
+
+            raindrops = Array.from({ length: 130 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                len: Math.random() * 18 + 11,
+                speed: Math.random() * 7.5 + 8.5
+            }));
+
+            fallingLeaves = Array.from({ length: 40 }, () => ({
+                x: width * (0.25 + Math.random() * 0.5),
+                y: height * (0.22 + Math.random() * 0.4),
+                vx: (Math.random() - 0.3) * 0.85,
+                vy: Math.random() * 0.95 + 0.55,
+                rot: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.04,
+                size: Math.random() * 4.8 + 3.8,
+                swayPhase: Math.random() * Math.PI * 2
+            }));
+        }
+
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function lerpColor(c1, c2, t) {
+            return [
+                Math.round(lerp(c1[0], c2[0], t)),
+                Math.round(lerp(c1[1], c2[1], t)),
+                Math.round(lerp(c1[2], c2[2], t))
+            ];
+        }
+
+        /**
+         * ============================================================================
+         * 3. RENDERING ENGINE POHON & ATMOSFER (60 FPS)
+         * ============================================================================
+         */
+        let lastTime = 0;
+        function animate(timestamp) {
+            const dt = Math.min((timestamp - lastTime) / 1000, 0.05) || 0.016;
+            lastTime = timestamp;
+            const timeSec = timestamp * 0.001;
+
+            const smoothFactor = 1 - Math.exp(-2.4 * dt);
+            currentVisual.treeGrowth = lerp(currentVisual.treeGrowth, targetVisual.treeGrowth, smoothFactor);
+            currentVisual.leafDensity = lerp(currentVisual.leafDensity, targetVisual.leafDensity, smoothFactor);
+            currentVisual.leafWither = lerp(currentVisual.leafWither, targetVisual.leafWither, smoothFactor);
+            currentVisual.newBuds = lerp(currentVisual.newBuds, targetVisual.newBuds, smoothFactor);
+            currentVisual.rainIntensity = lerp(currentVisual.rainIntensity, targetVisual.rainIntensity, smoothFactor);
+            currentVisual.fireflyDensity = lerp(currentVisual.fireflyDensity, targetVisual.fireflyDensity, smoothFactor);
+
+            currentVisual.skyTop = lerpColor(currentVisual.skyTop, targetVisual.skyTop, smoothFactor);
+            currentVisual.skyBottom = lerpColor(currentVisual.skyBottom, targetVisual.skyBottom, smoothFactor);
+            currentVisual.groundColor = lerpColor(currentVisual.groundColor, targetVisual.groundColor, smoothFactor);
+            for (let i = 0; i < 4; i++) {
+                currentVisual.ambientGlow[i] = lerp(currentVisual.ambientGlow[i], targetVisual.ambientGlow[i], smoothFactor);
+            }
+
+            // 1. Gradasi Langit
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+            skyGrad.addColorStop(0, `rgb(${currentVisual.skyTop.join(',')})`);
+            skyGrad.addColorStop(1, `rgb(${currentVisual.skyBottom.join(',')})`);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 2. Bintang Malam
+            stars.forEach(star => {
+                const alpha = (0.28 + 0.58 * (Math.sin(timeSec * star.twinkleSpeed + star.phase) * 0.5 + 0.5)) * (1 - currentVisual.rainIntensity * 0.72);
+                ctx.fillStyle = `rgba(241, 245, 249, ${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(star.x * width, star.y * height, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Posisi pangkal pohon tepat di tengah area kanvas & dekat dasar bukit
+            const treeBaseX = width * 0.5;
+            const treeBaseY = height * 0.86;
+
+            // 3. Cahaya Aura Pohon
+            const auraRadius = Math.min(width, height) * 0.48;
+            const auraGrad = ctx.createRadialGradient(
+                treeBaseX, treeBaseY - auraRadius * 0.55, 8,
+                treeBaseX, treeBaseY - auraRadius * 0.55, auraRadius
+            );
+            const [gr, gg, gb, ga] = currentVisual.ambientGlow;
+            auraGrad.addColorStop(0, `rgba(${Math.round(gr)}, ${Math.round(gg)}, ${Math.round(gb)}, ${ga.toFixed(3)})`);
+            auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = auraGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 4. Bukit Tanah & Akar Pohon
+            ctx.fillStyle = `rgb(${currentVisual.groundColor.join(',')})`;
+            ctx.beginPath();
+            ctx.moveTo(0, treeBaseY + 10);
+            ctx.quadraticCurveTo(width * 0.5, treeBaseY - 16, width, treeBaseY + 12);
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, treeBaseY + 10);
+            ctx.quadraticCurveTo(width * 0.5, treeBaseY - 16, width, treeBaseY + 12);
+            ctx.stroke();
+
+            // Gambar akar-akar halus yang menancap kuat ke tanah
+            drawRoots(treeBaseX, treeBaseY);
+
+            // 5. Gambar Pohon Utama (Batang, Ranting, Daun & Tunas)
+            if (treeBranches.length > 0) {
+                drawTreeNode(treeBranches[0], treeBaseX, treeBaseY, -Math.PI / 2, timeSec);
+            }
+
+            // 6. Daun yang Gugur Melayang (Aktif saat Bab 3 / Layu)
+            if (currentVisual.leafWither > 0.15) {
+                drawFallingLeaves(timeSec, treeBaseY);
+            }
+
+            // 7. Kunang-kunang Cahaya Harapan
+            drawFireflies(timeSec, treeBaseY);
+
+            // 8. Hujan Malam Realistis (Bab 3: Hujan Malam 22.12)
+            if (currentVisual.rainIntensity > 0.02) {
+                drawRain();
+            }
+
+            // 9. Riak Sentuhan Pengguna di Kanvas
+            drawClickRipples(dt);
+
+            requestAnimationFrame(animate);
+        }
+
+        /**
+         * Menggambar akar pohon di permukaan bukit agar terlihat kokoh
+         */
+        function drawRoots(baseX, baseY) {
+            const barkR = Math.round(lerp(92, 68, currentVisual.leafWither));
+            const barkG = Math.round(lerp(68, 56, currentVisual.leafWither));
+            const barkB = Math.round(lerp(56, 58, currentVisual.leafWither));
+            ctx.strokeStyle = `rgb(${barkR}, ${barkG}, ${barkB})`;
+            ctx.lineCap = 'round';
+
+            const rootOffsets = [-24, -12, 12, 24];
+            rootOffsets.forEach((dx, i) => {
+                ctx.lineWidth = i === 1 || i === 2 ? 3.5 : 2.2;
+                ctx.beginPath();
+                ctx.moveTo(baseX + dx * 0.25, baseY - 2);
+                ctx.quadraticCurveTo(baseX + dx * 0.65, baseY + 3, baseX + dx, baseY + 7);
+                ctx.stroke();
+            });
+        }
+
+        function drawTreeNode(node, x, y, angle, timeSec) {
+            const depthThreshold = node.depth / (node.maxDepth + 1);
+            const localGrowth = Math.max(0, Math.min(1, (currentVisual.treeGrowth - depthThreshold * 0.65) / 0.35));
+
+            if (localGrowth <= 0.01) return;
+
+            const windFactor = (currentVisual.rainIntensity > 0.3 ? 0.048 : 0.022) * (node.depth * 0.4 + 0.3);
+            const sway = Math.sin(timeSec * 1.4 + node.phase) * windFactor;
+            const finalAngle = angle + node.angleOffset + sway;
+
+            const len = node.lengthFactor * localGrowth;
+            const endX = x + Math.cos(finalAngle) * len;
+            const endY = y + Math.sin(finalAngle) * len;
+
+            const thickness = Math.max(1.2, (node.maxDepth - node.depth + 1) * 2.3 * localGrowth);
+
+            const barkR = Math.round(lerp(94, 68, currentVisual.leafWither));
+            const barkG = Math.round(lerp(70, 56, currentVisual.leafWither));
+            const barkB = Math.round(lerp(58, 58, currentVisual.leafWither));
+
+            ctx.strokeStyle = `rgb(${barkR}, ${barkG}, ${barkB})`;
+            ctx.lineWidth = thickness;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+
+            for (const child of node.children) {
+                drawTreeNode(child, endX, endY, finalAngle, timeSec);
+            }
+
+            if (node.hasLeaf && localGrowth > 0.55) {
+                if (currentVisual.leafDensity > 0.03) {
+                    const leafSize = 8.2 * node.leafScale * Math.min(1, currentVisual.leafDensity * 1.3);
+                    const lr = Math.round(lerp(34, 185, currentVisual.leafWither));
+                    const lg = Math.round(lerp(197, 115, currentVisual.leafWither));
+                    const lb = Math.round(lerp(94, 48, currentVisual.leafWither));
+
+                    ctx.save();
+                    ctx.translate(endX, endY);
+                    ctx.rotate(finalAngle + node.leafAngle);
+                    ctx.fillStyle = `rgba(${lr}, ${lg}, ${lb}, ${Math.min(0.92, currentVisual.leafDensity)})`;
+                    ctx.beginPath();
+                    ctx.ellipse(leafSize * 0.6, 0, leafSize, leafSize * 0.52, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Tunas hijau muda baru (Bab 4 - Pilihan Musim Baru)
+                if (currentVisual.newBuds > 0.05 && node.depth >= 4) {
+                    const budSize = 6.5 * node.leafScale * currentVisual.newBuds;
+                    ctx.save();
+                    ctx.translate(endX, endY);
+                    ctx.rotate(finalAngle - node.leafAngle * 0.8);
+                    ctx.fillStyle = `rgba(110, 231, 183, ${Math.min(0.95, currentVisual.newBuds)})`;
+                    ctx.beginPath();
+                    ctx.ellipse(budSize * 0.5, 0, budSize, budSize * 0.48, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+        }
+
+        function drawFallingLeaves(timeSec, groundY) {
+            fallingLeaves.forEach((leaf, idx) => {
+                if (idx / fallingLeaves.length > currentVisual.leafWither) return;
+
+                leaf.x += leaf.vx + Math.sin(timeSec * 1.8 + leaf.swayPhase) * 0.6;
+                leaf.y += leaf.vy;
+                leaf.rot += leaf.rotSpeed;
+
+                if (leaf.y > groundY + 4) {
+                    leaf.x = width * (0.28 + Math.random() * 0.44);
+                    leaf.y = height * (0.24 + Math.random() * 0.3);
+                }
+
+                ctx.save();
+                ctx.translate(leaf.x, leaf.y);
+                ctx.rotate(leaf.rot);
+                ctx.fillStyle = `rgba(194, 120, 56, ${(currentVisual.leafWither * 0.88).toFixed(2)})`;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, leaf.size, leaf.size * 0.48, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function drawFireflies(timeSec, groundY) {
+            fireflies.forEach((f, idx) => {
+                if (idx / fireflies.length > currentVisual.fireflyDensity) return;
+
+                f.x += f.vx;
+                f.y += f.vy + Math.sin(timeSec * 1.2 + f.phase) * 0.15;
+
+                if (f.x < 0) f.x = width;
+                if (f.x > width) f.x = 0;
+                if (f.y < height * 0.15) f.y = groundY - 20;
+                if (f.y > groundY) f.y = height * 0.22;
+
+                const pulse = Math.sin(timeSec * 2.5 + f.phase) * 0.5 + 0.5;
+                const alpha = (0.28 + pulse * 0.68) * Math.min(1, currentVisual.fireflyDensity);
+
+                ctx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawRain() {
+            ctx.strokeStyle = `rgba(148, 197, 255, ${(currentVisual.rainIntensity * 0.38).toFixed(3)})`;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            raindrops.forEach(drop => {
+                drop.y += drop.speed;
+                drop.x -= 1.3;
+                if (drop.y > height) {
+                    drop.y = -20;
+                    drop.x = Math.random() * (width + 40);
+                }
+                ctx.moveTo(drop.x, drop.y);
+                ctx.lineTo(drop.x - 2.2, drop.y + drop.len);
+            });
+            ctx.stroke();
+        }
+
+        function drawClickRipples(dt) {
+            for (let i = clickRipples.length - 1; i >= 0; i--) {
+                const r = clickRipples[i];
+                r.radius += 55 * dt;
+                r.alpha -= 0.75 * dt;
+                if (r.alpha <= 0) {
+                    clickRipples.splice(i, 1);
+                    continue;
+                }
+                ctx.strokeStyle = `rgba(186, 230, 253, ${r.alpha.toFixed(3)})`;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. KONTROL UI & INTERAKSI BAB
+         * ============================================================================
+         */
+        const chapterBadge = document.getElementById('chapterBadge');
+        const chapterTime = document.getElementById('chapterTime');
+        const chapterTitle = document.getElementById('chapterTitle');
+        const chapterText = document.getElementById('chapterText');
+        const endingChoices = document.getElementById('endingChoices');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const nextBtnText = document.getElementById('nextBtnText');
+        const dotButtons = document.querySelectorAll('#chapterDots button');
+
+        function setChapter(stepIndex) {
+            currentStep = stepIndex;
+            activeEndingMode = null;
+            const data = CHAPTERS[stepIndex];
+
+            chapterBadge.textContent = data.badge;
+            chapterBadge.className = `px-3 py-1 rounded-full text-xs font-semibold border ${data.badgeClass}`;
+            chapterTime.textContent = data.time;
+            chapterTitle.textContent = data.title;
+            chapterText.textContent = data.text;
+            nextBtnText.textContent = data.nextLabel;
+
+            if (stepIndex === 3) {
+                endingChoices.classList.remove('hidden');
+                endingChoices.classList.add('grid');
+            } else {
+                endingChoices.classList.add('hidden');
+                endingChoices.classList.remove('grid');
+            }
+
+            prevBtn.disabled = stepIndex === 0;
+
+            dotButtons.forEach((btn, idx) => {
+                if (idx === stepIndex) {
+                    btn.className = "w-7 h-2 rounded-full bg-sky-400 transition-all";
+                } else {
+                    btn.className = "w-2.5 h-2 rounded-full bg-white/20 hover:bg-white/50 transition-all";
+                }
+            });
+
+            targetVisual = JSON.parse(JSON.stringify(data.target));
+            updateAudioMood(stepIndex, null);
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 0) setChapter(currentStep - 1);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentStep < CHAPTERS.length - 1) {
+                setChapter(currentStep + 1);
+            } else {
+                setChapter(0);
+            }
+        });
+
+        dotButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const step = parseInt(btn.getAttribute('data-step'), 10);
+                setChapter(step);
+            });
+        });
+
+        document.getElementById('choiceHealBtn').addEventListener('click', () => {
+            activeEndingMode = 'heal';
+            const mode = ENDING_MODES.heal;
+            chapterTitle.textContent = mode.title;
+            chapterText.textContent = mode.text;
+            targetVisual = JSON.parse(JSON.stringify(mode.target));
+            updateAudioMood(3, 'heal');
+        });
+
+        document.getElementById('choiceFriendBtn').addEventListener('click', () => {
+            activeEndingMode = 'friend';
+            const mode = ENDING_MODES.friend;
+            chapterTitle.textContent = mode.title;
+            chapterText.textContent = mode.text;
+            targetVisual = JSON.parse(JSON.stringify(mode.target));
+            updateAudioMood(3, 'friend');
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            clickRipples.push({ x, y, radius: 4, alpha: 0.78 });
+
+            fireflies.push({
+                x,
+                y,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -0.25 - Math.random() * 0.3,
+                size: 2.6,
+                phase: Math.random() * Math.PI * 2
+            });
+            if (fireflies.length > 50) fireflies.shift();
+
+            const tapHint = document.getElementById('tapHint');
+            if (tapHint) tapHint.style.opacity = '0';
+        });
+
+        /**
+         * ============================================================================
+         * 5. WEB AUDIO API: MUSIK BALLAD DRAMATIS & GAIN TINGGI (INSPIRASI 'DRUNK TEXT')
+         * ============================================================================
+         */
+        let audioCtx = null;
+        let masterGain = null;
+        let compressorNode = null;
+        let reverbNode = null;
+        let delayNode = null;
+        let rainGainNode = null;
+        let isAudioPlaying = false;
+        let noteInterval = null;
+
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const audioIcon = document.getElementById('audioIcon');
+        const audioLabel = document.getElementById('audioLabel');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeControlBox = document.getElementById('volumeControlBox');
+
+        // Progresi akor ballad minor7 / major7 yang menyayat dan emosional per bab
+        const DRAMATIC_SCENES = {
+            // Bab 1 & 2: Hangat & penuh harapan (Fmaj7 -> C/E -> Dm7 -> Bbmaj7)
+            hopeful: [
+                { bass: 87.31, pad: [174.61, 220.00, 261.63, 329.63], melody: [523.25, 659.25, 587.33] },
+                { bass: 65.41, pad: [164.81, 196.00, 261.63, 329.63], melody: [493.88, 523.25, 392.00] },
+                { bass: 73.42, pad: [146.83, 174.61, 220.00, 261.63], melody: [440.00, 523.25, 493.88] },
+                { bass: 58.27, pad: [174.61, 233.08, 293.66, 349.23], melody: [440.00, 392.00, 349.23] }
+            ],
+            // Bab 3 (Hujan Malam 22.12): Akor minor berat menyayat (Am7 -> Fmaj7 -> C -> G/B)
+            heartbreak: [
+                { bass: 55.00, pad: [110.00, 164.81, 196.00, 261.63, 329.63], melody: [659.25, 587.33, 523.25, 493.88] },
+                { bass: 43.65, pad: [87.31, 130.81, 174.61, 220.00, 329.63], melody: [523.25, 493.88, 440.00, 392.00] },
+                { bass: 65.41, pad: [130.81, 196.00, 261.63, 329.63], melody: [587.33, 523.25, 392.00, 440.00] },
+                { bass: 61.74, pad: [123.47, 196.00, 246.94, 293.66], melody: [493.88, 440.00, 392.00, 329.63] }
+            ],
+            // Bab 4: Resolusi lapang, tenang & penuh harapan baru (Fmaj9 -> G6 -> Am9 -> Cmaj7)
+            healing: [
+                { bass: 87.31, pad: [174.61, 220.00, 261.63, 329.63, 392.00], melody: [523.25, 493.88, 392.00] },
+                { bass: 98.00, pad: [196.00, 246.94, 293.66, 329.63], melody: [440.00, 493.88, 523.25] },
+                { bass: 55.00, pad: [110.00, 164.81, 246.94, 261.63], melody: [587.33, 523.25, 493.88] },
+                { bass: 65.41, pad: [130.81, 196.00, 246.94, 329.63], melody: [523.25, 392.00, 329.63] }
+            ]
+        };
+
+        let chordIdx = 0;
+
+        /**
+         * Membuat Impulse Response sintetik untuk ruang reverb sinematik luas
+         */
+        function createNightReverb(ctx, duration = 3.6, decay = 2.2) {
+            const sampleRate = ctx.sampleRate;
+            const length = sampleRate * duration;
+            const impulse = ctx.createBuffer(2, length, sampleRate);
+            for (let channel = 0; channel < 2; channel++) {
+                const data = impulse.getChannelData(channel);
+                for (let i = 0; i < length; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+                }
+            }
+            const convolver = ctx.createConvolver();
+            convolver.buffer = impulse;
+            return convolver;
+        }
+
+        /**
+         * Membuat lapisan suara rintik hujan malam realistis (Brown/Pink noise terfilter)
+         */
+        function setupRainSound(ctx, destination) {
+            const bufferSize = ctx.sampleRate * 3;
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            let lastOut = 0.0;
+            for (let i = 0; i < bufferSize; i++) {
+                const white = Math.random() * 2 - 1;
+                output[i] = (lastOut + (0.04 * white)) / 1.04;
+                lastOut = output[i];
+                output[i] *= 3.0;
+            }
+
+            const rainSource = ctx.createBufferSource();
+            rainSource.buffer = noiseBuffer;
+            rainSource.loop = true;
+
+            const bandpass = ctx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.value = 920;
+            bandpass.Q.value = 0.65;
+
+            const highshelf = ctx.createBiquadFilter();
+            highshelf.type = 'highshelf';
+            highshelf.frequency.value = 3000;
+            highshelf.gain.value = 5;
+
+            const rGain = ctx.createGain();
+            rGain.gain.value = 0.0001;
+
+            rainSource.connect(bandpass);
+            bandpass.connect(highshelf);
+            highshelf.connect(rGain);
+            rGain.connect(destination);
+            rainSource.start();
+
+            rainGainNode = rGain;
+        }
+
+        function updateAudioMood(stepIndex, endingChoice) {
+            if (!audioCtx || !rainGainNode || !isAudioPlaying) return;
+            const now = audioCtx.currentTime;
+            // Saat Bab 3 (Hujan Malam 22.12), suara hujan masuk dengan jelas dan dramatis
+            const targetRainVol = stepIndex === 2 ? 0.32 : (stepIndex === 3 && !endingChoice ? 0.06 : 0.0001);
+            rainGainNode.gain.cancelScheduledValues(now);
+            rainGainNode.gain.setTargetAtTime(targetRainVol, now, 0.7);
+        }
+
+        /**
+         * Memainkan satu bar aransemen ballad dramatis:
+         * Deep Sub-Bass + Detuned String Pad dengan Reverb/Delay + Piano/Bell Melodi Tinggi
+         */
+        function playDramaticArrangement() {
+            if (!audioCtx || !isAudioPlaying || !compressorNode) return;
+            const now = audioCtx.currentTime;
+
+            let moodKey = 'hopeful';
+            if (currentStep === 2) moodKey = 'heartbreak';
+            else if (currentStep === 3) moodKey = 'healing';
+
+            const progression = DRAMATIC_SCENES[moodKey];
+            const chord = progression[chordIdx % progression.length];
+            chordIdx++;
+
+            const isClimax = currentStep === 2;
+            const barDuration = 4.2;
+
+            // 1. Deep Bass Pad Hangat (Low-pass Sawtooth + Sub Triangle)
+            const bassSub = audioCtx.createOscillator();
+            const bassSaw = audioCtx.createOscillator();
+            const bassGain = audioCtx.createGain();
+            const bassFilter = audioCtx.createBiquadFilter();
+
+            bassSub.type = 'triangle';
+            bassSub.frequency.setValueAtTime(chord.bass, now);
+            bassSaw.type = 'sawtooth';
+            bassSaw.frequency.setValueAtTime(chord.bass, now);
+
+            bassFilter.type = 'lowpass';
+            bassFilter.frequency.setValueAtTime(isClimax ? 230 : 185, now);
+
+            const bassPeak = isClimax ? 0.44 : 0.32;
+            bassGain.gain.setValueAtTime(0.0001, now);
+            bassGain.gain.exponentialRampToValueAtTime(bassPeak, now + 0.4);
+            bassGain.gain.exponentialRampToValueAtTime(0.0001, now + barDuration);
+
+            bassSub.connect(bassFilter);
+            bassSaw.connect(bassFilter);
+            bassFilter.connect(bassGain);
+            bassGain.connect(compressorNode);
+
+            bassSub.start(now);
+            bassSaw.start(now);
+            bassSub.stop(now + barDuration + 0.15);
+            bassSaw.stop(now + barDuration + 0.15);
+
+            // 2. String Pad Ber-detune Lembut dengan Swell & Reverb/Delay Luas
+            const padFilter = audioCtx.createBiquadFilter();
+            padFilter.type = 'lowpass';
+            padFilter.frequency.setValueAtTime(isClimax ? 560 : 450, now);
+            padFilter.frequency.exponentialRampToValueAtTime(isClimax ? 1650 : 1120, now + 2.1);
+            padFilter.frequency.exponentialRampToValueAtTime(520, now + barDuration);
+
+            const padMaster = audioCtx.createGain();
+            const padPeak = isClimax ? 0.30 : 0.21;
+            padMaster.gain.setValueAtTime(0.0001, now);
+            padMaster.gain.exponentialRampToValueAtTime(padPeak, now + 1.0);
+            padMaster.gain.exponentialRampToValueAtTime(0.0001, now + barDuration + 0.35);
+
+            padFilter.connect(padMaster);
+            padMaster.connect(compressorNode);
+            if (reverbNode) padMaster.connect(reverbNode);
+
+            chord.pad.forEach((freq) => {
+                [-9, 9].forEach((detuneCents) => {
+                    const osc = audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.detune.setValueAtTime(detuneCents, now);
+                    osc.connect(padFilter);
+                    osc.start(now);
+                    osc.stop(now + barDuration + 0.45);
+                });
+            });
+
+            // 3. Melodi Piano / Bell Tinggi yang Menyentuh Hati
+            chord.melody.forEach((freq, idx) => {
+                const startTime = now + 0.3 + idx * (barDuration / chord.melody.length);
+                const bellOsc = audioCtx.createOscillator();
+                const overtoneOsc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+
+                bellOsc.type = 'sine';
+                bellOsc.frequency.setValueAtTime(freq, startTime);
+
+                overtoneOsc.type = 'triangle';
+                overtoneOsc.frequency.setValueAtTime(freq * 2, startTime);
+
+                const overtoneGain = audioCtx.createGain();
+                overtoneGain.gain.value = 0.22;
+
+                const notePeak = isClimax ? 0.30 : 0.22;
+                noteGain.gain.setValueAtTime(0.0001, startTime);
+                noteGain.gain.linearRampToValueAtTime(notePeak, startTime + 0.05);
+                noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 2.7);
+
+                bellOsc.connect(noteGain);
+                overtoneOsc.connect(overtoneGain);
+                overtoneGain.connect(noteGain);
+
+                noteGain.connect(compressorNode);
+                if (reverbNode) noteGain.connect(reverbNode);
+                if (delayNode) noteGain.connect(delayNode);
+
+                bellOsc.start(startTime);
+                overtoneOsc.start(startTime);
+                bellOsc.stop(startTime + 2.8);
+                overtoneOsc.stop(startTime + 2.8);
+            });
+        }
+
+        // Kontrol slider gain real-time
+        if (volumeSlider) {
+            volumeSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                if (masterGain && audioCtx) {
+                    masterGain.gain.setTargetAtTime(val * 0.72, audioCtx.currentTime, 0.05);
+                }
+            });
+        }
+
+        audioToggleBtn.addEventListener('click', () => {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+
+                    // Master Gain kuat (~0.68) + DynamicsCompressor sebagai limiter halus anti-clipping
+                    masterGain = audioCtx.createGain();
+                    const initialVol = volumeSlider ? parseFloat(volumeSlider.value) : 0.95;
+                    masterGain.gain.value = initialVol * 0.72;
+
+                    compressorNode = audioCtx.createDynamicsCompressor();
+                    compressorNode.threshold.value = -10;
+                    compressorNode.knee.value = 14;
+                    compressorNode.ratio.value = 8;
+                    compressorNode.attack.value = 0.008;
+                    compressorNode.release.value = 0.22;
+
+                    // Reverb + Stereo Delay untuk nuansa balada dramatis yang dalam
+                    reverbNode = createNightReverb(audioCtx, 3.6, 2.1);
+                    const reverbGain = audioCtx.createGain();
+                    reverbGain.gain.value = 0.62;
+
+                    delayNode = audioCtx.createDelay(1.0);
+                    delayNode.delayTime.value = 0.42;
+                    const delayFeedback = audioCtx.createGain();
+                    delayFeedback.gain.value = 0.32;
+                    const delayWet = audioCtx.createGain();
+                    delayWet.gain.value = 0.28;
+
+                    delayNode.connect(delayFeedback);
+                    delayFeedback.connect(delayNode);
+                    delayNode.connect(delayWet);
+                    delayWet.connect(compressorNode);
+
+                    reverbNode.connect(reverbGain);
+                    reverbGain.connect(compressorNode);
+                    compressorNode.connect(masterGain);
+                    masterGain.connect(audioCtx.destination);
+
+                    setupRainSound(audioCtx, compressorNode);
+                }
+
+                if (!isAudioPlaying) {
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    isAudioPlaying = true;
+                    updateAudioMood(currentStep, activeEndingMode);
+                    playDramaticArrangement();
+                    noteInterval = setInterval(playDramaticArrangement, 4100);
+
+                    if (volumeControlBox) {
+                        volumeControlBox.classList.remove('hidden');
+                        volumeControlBox.classList.add('flex');
+                    }
+
+                    audioLabel.textContent = "Jeda Musik";
+                    audioIcon.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4 animate-pulse">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>`;
+                } else {
+                    isAudioPlaying = false;
+                    clearInterval(noteInterval);
+                    if (rainGainNode && audioCtx) {
+                        rainGainNode.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.2);
+                    }
+                    audioLabel.textContent = "Putar Musik Dramatis";
+                    audioIcon.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4 h-4">
+                            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>`;
+                }
+            } catch (err) {
+                console.warn("Audio tidak didukung:", err);
+            }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            initParticles();
+            setChapter(0);
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
+```
