@@ -110,11 +110,11 @@
          AREA KANAN / BAWAH: PANEL CERITA & NAVIGASI TERPISAH
          Desktop: 42% lebar layar penuh tinggi | Mobile: 50% tinggi layar bawah
          ========================================================================= -->
-    <aside class="relative z-20 w-full h-[50vh] lg:w-[42%] lg:h-full bg-slate-950/95 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between p-4 sm:p-6 lg:p-9 overflow-y-auto custom-scroll">
+    <aside class="relative z-20 w-full h-[50vh] lg:w-[42%] lg:h-full bg-slate-950/95 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-start gap-3.5 sm:gap-4 p-4 sm:p-6 lg:p-8 overflow-y-auto custom-scroll">
         
-        <!-- Bagian Atas Panel: Indikator Bab & Navigasi Titik -->
+        <!-- Bagian Atas Panel: Indikator Bab, Navigasi Titik & Tombol Kembali/Next di Atas -->
         <div>
-            <div class="flex items-center justify-between gap-2 mb-3 sm:mb-5">
+            <div class="flex items-center justify-between gap-2 mb-3 sm:mb-4">
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="chapterBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                         Bab 1 / 4
@@ -133,19 +133,32 @@
                 </div>
             </div>
 
+            <!-- Baris Tombol Navigasi Utama (Kembali & Next) Diletakkan di Atas Agar Mudah Dipencet -->
+            <div class="flex items-center justify-between gap-2.5 pb-3.5 sm:pb-4 mb-3.5 sm:mb-4 border-b border-white/10">
+                <button id="prevBtn" disabled
+                    class="px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-white/10 hover:text-white hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1.5 shrink-0">
+                    <span>←</span> Kembali
+                </button>
+
+                <button id="nextBtn"
+                    class="btn-glow px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg flex items-center gap-2 shrink-0">
+                    <span id="nextBtnText">Next • Bab 2</span> <span>→</span>
+                </button>
+            </div>
+
             <!-- Judul Bab -->
-            <h2 id="chapterTitle" class="font-serif-poetic text-xl sm:text-2xl lg:text-3xl font-semibold text-white mb-2.5 sm:mb-4 leading-snug">
+            <h2 id="chapterTitle" class="font-serif-poetic text-xl sm:text-2xl lg:text-3xl font-semibold text-white mb-2 sm:mb-3 leading-snug">
                 Benih dari Mabar 2025
             </h2>
 
             <!-- Isi Narasi Cerita -->
-            <p id="chapterText" class="text-sm sm:text-base text-slate-200/90 leading-relaxed mb-4 sm:mb-6">
-                Hampir dua tahun lalu di tahun 2025, semuanya bermula dari hal sederhana—ajakan Ais bermain Roblox bersama. Dari obrolan ringan saat mabar, sebuah benih kecil mulai tertanam diam-diam di hati Putra.
+            <p id="chapterText" class="text-sm sm:text-base text-slate-200/90 leading-relaxed mb-3.5 sm:mb-4">
+                Hampir dua tahun lalu di tahun 2025, semuanya berawal dari hal sederhana—ajakan Ais bermain Roblox bersama. Dari obrolan ringan saat mabar, sebuah benih kecil mulai tertanam diam-diam di hati Putra.
             </p>
 
             <!-- Pilihan Musim Baru Interaktif (Hanya Muncul di Bab 4) -->
-            <div id="endingChoices" class="hidden grid-cols-1 gap-3 mb-4">
-                <button id="choiceHealBtn" class="text-left p-3.5 sm:p-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 transition-all group">
+            <div id="endingChoices" class="hidden grid-cols-1 gap-2.5 sm:gap-3 mb-2">
+                <button id="choiceHealBtn" class="text-left p-3 sm:p-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 transition-all group">
                     <div class="text-xs sm:text-sm font-bold text-amber-300 mb-1 group-hover:translate-x-0.5 transition-transform">
                         ✨ (A) Beri Jeda &amp; Pulihkan Akar
                     </div>
@@ -153,28 +166,15 @@
                         Biarkan pohon beristirahat tenang di bawah langit berbintang menuju fajar yang damai untuk menyembuhkan diri dan menguatkan akarnya kembali.
                     </div>
                 </button>
-                <button id="choiceFriendBtn" class="text-left p-3.5 sm:p-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all group">
+                <button id="choiceFriendBtn" class="text-left p-3 sm:p-4 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 transition-all group">
                     <div class="text-xs sm:text-sm font-bold text-emerald-300 mb-1 group-hover:translate-x-0.5 transition-transform">
                         🌱 (B) Rawat Sebagai Tunas Batir Baru
                     </div>
                     <div class="text-xs text-slate-300 leading-relaxed">
-                        Setelah canggung mereda, biarkan pohon kembali menghijau segar di bawah cahaya pagi sebagai persahabatan yang tulus tanpa beban ekspektasi.
+                        Setelah jeda menenangkan hati dan canggungnya perlahan mencair, biarkan pohon kembali menghijau segar di bawah cahaya pagi sebagai persahabatan yang tulus tanpa beban ekspektasi.
                     </div>
                 </button>
             </div>
-        </div>
-
-        <!-- Bagian Bawah Panel: Tombol Navigasi Bab -->
-        <div class="flex items-center justify-between pt-3 sm:pt-5 border-t border-white/10 mt-auto">
-            <button id="prevBtn" disabled
-                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1.5">
-                <span>←</span> Sebelumnya
-            </button>
-
-            <button id="nextBtn"
-                class="btn-glow px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg flex items-center gap-2">
-                <span id="nextBtnText">Lanjut ke Bab 2</span> <span>→</span>
-            </button>
         </div>
     </aside>
 
@@ -191,7 +191,7 @@
                 time: "2025 • Awal Mabar Roblox",
                 title: "Benih dari Mabar 2025",
                 text: "Hampir dua tahun lalu di tahun 2025, semuanya berawal dari hal sederhana—ajakan Ais bermain Roblox bersama. Dari obrolan ringan saat mabar, sebuah benih kecil mulai tertanam diam-diam di hati Putra.",
-                nextLabel: "Lanjut ke Bab 2",
+                nextLabel: "Next • Bab 2",
                 target: {
                     treeGrowth: 0.30,       // Tunas muda bertumbuh
                     leafDensity: 0.38,      // Daun-daun awal segar
@@ -211,7 +211,7 @@
                 time: "Awal Masuk SMK • Hampir 1 Tahun Memendam",
                 title: "Tumbuh Rindang di Awal SMK",
                 text: "Memasuki masa awal SMK, obrolan makin akrab setiap hari. Perasaan Putra tumbuh menjadi pohon besar yang rimbun—disiram sabar hampir setahun hingga rasanya sudah siap dipanen.",
-                nextLabel: "Lanjut ke Malam 22.12",
+                nextLabel: "Next • Malam 22.12",
                 target: {
                     treeGrowth: 1.0,        // Pohon besar & penuh
                     leafDensity: 1.0,       // Rimbun lebat
@@ -231,7 +231,7 @@
                 time: "Hujan Malam 22.12 • Alunan 'Drunk Text'",
                 title: "Hujan Malam 22.12 — Layu",
                 text: "Putra memberanikan diri mengungkapkan perasaan yang dipendam hampir setahun, namun Ais jujur bahwa sejak awal ia hanya ingin berteman/batir. Di bawah hujan malam dan lagu sedih yang mengalun, daun-daun itu berguguran layu.",
-                nextLabel: "Pilih Musim Baru",
+                nextLabel: "Next • Musim Baru",
                 target: {
                     treeGrowth: 1.0,
                     leafDensity: 0.10,      // Hampir seluruh daun gugur
@@ -251,7 +251,7 @@
                 time: "Musim Baru • Pilihan Hati Putra",
                 title: "Pilihan Musim Baru",
                 text: "Pohon ini layu karena ekspektasi romansa yang gugur, bukan berarti akarnya mati. Kini giliran Putra menentukan bagaimana merawat musim berikutnya:",
-                nextLabel: "Ulangi Kisah dari Awal",
+                nextLabel: "Ulangi dari Awal",
                 target: {
                     treeGrowth: 1.0,
                     leafDensity: 0.08,
