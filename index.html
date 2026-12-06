@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -174,6 +173,19 @@
                         Setelah jeda menenangkan hati dan canggungnya perlahan mencair, biarkan pohon kembali menghijau segar di bawah cahaya pagi sebagai persahabatan yang tulus tanpa beban ekspektasi.
                     </div>
                 </button>
+                <button id="choiceOpenBtn" class="text-left p-3 sm:p-4 rounded-2xl border border-sky-400/40 bg-sky-500/10 hover:bg-sky-500/20 transition-all group">
+                    <div class="text-xs sm:text-sm font-bold text-sky-300 mb-1 group-hover:translate-x-0.5 transition-transform">
+                        🌙 (C) Akhir yang Menggantung — Hanya Teman
+                    </div>
+                    <div class="text-xs text-slate-300 leading-relaxed">
+                        Mereka tetap berjalan berdampingan, saling menyapa dan tertawa seperti biasa. Namun tak ada janji, tak ada pengakuan baru—hanya dua orang yang saling mengenal, dengan perasaan yang tak pernah menjadi kisah cinta.
+                    </div>
+                </button>
+                <div id="youtubeMusicHost" class="hidden mt-2 overflow-hidden rounded-xl border border-sky-300/20 bg-slate-900/70">
+                    <div class="px-3 py-2 text-xs text-sky-200">♪ Drunk Text — musik untuk akhir yang menggantung</div>
+                    <div id="youtubePlayerFrame"></div>
+                    <p class="px-3 py-2 text-[11px] text-slate-400">Jika musik tidak mulai otomatis, tekan tombol putar pada pemutar.</p>
+                </div>
             </div>
         </div>
     </aside>
@@ -299,6 +311,23 @@
                     skyBottom: [64, 126, 124], // Cahaya hangat pagi segar
                     groundColor: [22, 50, 44],
                     ambientGlow: [52, 211, 153, 0.28]
+                }
+            }
+,
+            open: {
+                title: "(C) Akhir yang Menggantung — Hanya Teman",
+                text: "Mereka masih saling menyapa. Sesekali tertawa, berbagi cerita, dan menghabiskan waktu seperti dahulu. Dari kejauhan, mereka tampak dekat—tetapi di antara keduanya tetap ada jarak yang tak pernah berubah. Ia bukan seseorang yang menunggu untuk dipilih, dan dia bukan seseorang yang berjanji akan kembali. Mereka hanya dua orang yang pernah saling berarti, lalu melanjutkan hari sebagai teman. Tak ada perpisahan besar, tak ada akhir yang benar-benar selesai. Hanya sebuah tanda tanya yang dibiarkan tinggal.",
+                target: {
+                    treeGrowth: 1.0,
+                    leafDensity: 0.16,
+                    leafWither: 0.62,
+                    newBuds: 0.08,
+                    rainIntensity: 0.08,
+                    fireflyDensity: 0.45,
+                    skyTop: [12, 19, 42],
+                    skyBottom: [48, 53, 82],
+                    groundColor: [17, 25, 37],
+                    ambientGlow: [96, 165, 250, 0.16]
                 }
             }
         };
@@ -539,6 +568,9 @@
             // 7. Kunang-kunang Cahaya Harapan
             drawFireflies(timeSec, treeBaseY);
 
+            // 7b. Dua karakter yang tetap berteman pada akhir menggantung
+            if (activeEndingMode === 'open') drawFriendzoneScene(timeSec);
+
             // 8. Hujan Malam Realistis (Bab 3: Hujan Malam 22.12)
             if (currentVisual.rainIntensity > 0.02) {
                 drawRain();
@@ -680,6 +712,58 @@
             });
         }
 
+        function drawFriendzoneScene(timeSec) {
+            const y = height * 0.79;
+            const cx = width * 0.5;
+            const scale = Math.max(0.72, Math.min(1.15, width / 420));
+            ctx.save();
+            ctx.translate(cx, y);
+            ctx.scale(scale, scale);
+
+            // Bangku dan jarak kecil di antara keduanya
+            ctx.strokeStyle = 'rgba(190, 205, 230, 0.55)';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-92, 23); ctx.lineTo(92, 23);
+            ctx.moveTo(-72, 23); ctx.lineTo(-78, 43);
+            ctx.moveTo(72, 23); ctx.lineTo(78, 43);
+            ctx.stroke();
+
+            function person(x, shirt, hair, facing) {
+                ctx.save();
+                ctx.translate(x, 0);
+                ctx.fillStyle = hair;
+                ctx.beginPath(); ctx.arc(0, -42, 11, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = shirt;
+                ctx.beginPath();
+                ctx.roundRect(-10, -30, 20, 34, 7);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(225, 232, 245, 0.8)';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(-5, 3); ctx.lineTo(-8, 21);
+                ctx.moveTo(5, 3); ctx.lineTo(8, 21);
+                ctx.stroke();
+                ctx.restore();
+            }
+            person(-48, '#7aa7c8', '#263449', 1);
+            person(48, '#c18ca9', '#392b3b', -1);
+
+            // Garis putus-putus melambangkan batas: dekat sebagai teman, bukan pasangan
+            ctx.setLineDash([3, 7]);
+            ctx.strokeStyle = 'rgba(210, 220, 245, 0.42)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(0, 14); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+            ctx.font = '11px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('HANYA TEMAN', 0, 62);
+            ctx.restore();
+        }
+
         function drawRain() {
             ctx.strokeStyle = `rgba(148, 197, 255, ${(currentVisual.rainIntensity * 0.38).toFixed(3)})`;
             ctx.lineWidth = 1.25;
@@ -732,6 +816,7 @@
         function setChapter(stepIndex) {
             currentStep = stepIndex;
             activeEndingMode = null;
+            stopExternalMusic();
             const data = CHAPTERS[stepIndex];
 
             chapterBadge.textContent = data.badge;
@@ -798,6 +883,45 @@
             chapterText.textContent = mode.text;
             targetVisual = JSON.parse(JSON.stringify(mode.target));
             updateAudioMood(3, 'friend');
+        });
+
+        let externalMusicActive = false;
+
+        function stopExternalMusic() {
+            externalMusicActive = false;
+            const host = document.getElementById('youtubeMusicHost');
+            const frame = document.getElementById('youtubePlayerFrame');
+            if (frame) frame.innerHTML = '';
+            if (host) host.classList.add('hidden');
+        }
+
+        document.getElementById('choiceOpenBtn').addEventListener('click', () => {
+            activeEndingMode = 'open';
+            const mode = ENDING_MODES.open;
+            chapterTitle.textContent = mode.title;
+            chapterText.textContent = mode.text;
+            targetVisual = JSON.parse(JSON.stringify(mode.target));
+
+            // Hentikan musik sintetis sebelumnya agar tidak bertumpuk.
+            if (isAudioPlaying) {
+                isAudioPlaying = false;
+                clearInterval(noteInterval);
+                if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+                audioLabel.textContent = 'Musik Drunk Text';
+            }
+
+            // Memulai video musik setelah tindakan langsung dari pengguna.
+            const host = document.getElementById('youtubeMusicHost');
+            const frame = document.getElementById('youtubePlayerFrame');
+            host.classList.remove('hidden');
+            frame.innerHTML = `<iframe
+                title="Drunk Text"
+                width="100%" height="190"
+                src="https://www.youtube-nocookie.com/embed/OqEc_169ywY?autoplay=1&playsinline=1&rel=0"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen></iframe>`;
+            externalMusicActive = true;
         });
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -1149,4 +1273,3 @@
     </script>
 </body>
 </html>
-```
